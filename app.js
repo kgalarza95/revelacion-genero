@@ -7,7 +7,7 @@
     targetUtc: Date.UTC(2027, 0, 1, 5, 0, 0), // 00:00 Ecuador continental (UTC-5)
     timeZone: 'America/Guayaquil',
     gender: 'GIRL', // Cambiar por 'GIRL' cuando corresponda.
-    revealDelayMs: 8500,
+    revealDelayMs: 25000, // 25 segundos para preparar la torta y el humo.
     syncUrl: 'https://worldtimeapi.org/api/timezone/America/Guayaquil',
     phrases: [
       'Nuestro mundo está a punto de cambiar para siempre.',
@@ -16,7 +16,13 @@
       '¿Niño o niña?'
     ],
     videoStartMs: 141000, // El video comienza cuando faltan 2:21 para medianoche.
-    audio: { ambient: 'ambient-audio', heartbeat: 'heartbeat-audio', celebration: 'celebration-audio' }
+    audio: {
+      ambient: 'ambient-audio',
+      heartbeat: 'heartbeat-audio',
+      celebration: 'celebration-audio',
+      fireworks: 'fireworks-audio',
+      reveal: 'reveal-audio'
+    }
   };
 
   const $ = (id) => document.getElementById(id);
@@ -116,7 +122,6 @@
     $('reveal-title').textContent = girl ? '¡ES NIÑA!' : '¡ES NIÑO!';
     $('reveal-subtitle').textContent = girl ? '¡Bienvenida, pequeña princesa!' : '¡Bienvenido, pequeño príncipe!';
     createConfetti(girl ? ['#ffafd0', '#f7d8e6', '#d879a2', '#fff0f5'] : ['#8ed2ff', '#d1f0ff', '#398cc9', '#f2fbff']);
-    updateAudioForScene('reveal');
   }
 
   function tick() {
@@ -170,22 +175,84 @@
 
   function updateAudioForScene(scene) {
     if (!state.audioEnabled) return;
+
     const ambient = $(EVENT_CONFIG.audio.ambient);
     const heartbeat = $(EVENT_CONFIG.audio.heartbeat);
     const celebration = $(EVENT_CONFIG.audio.celebration);
+    const fireworks = $(EVENT_CONFIG.audio.fireworks);
+    const reveal = $(EVENT_CONFIG.audio.reveal);
+
+    const pause = (audio, reset = false) => {
+      audio.pause();
+      if (reset) {
+        try { audio.currentTime = 0; } catch (_) {}
+      }
+    };
+
     if (scene === 'video') {
-      ambient.pause(); heartbeat.pause(); celebration.pause();
-      familyVideo.muted = !state.audioEnabled;
+      pause(ambient);
+      pause(heartbeat, true);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      familyVideo.muted = false;
+      familyVideo.volume = 1;
       if (familyVideo.paused) startFamilyVideo(remaining());
       return;
     }
-    if (scene === 'waiting' || scene === 'minute' || scene === 'countdown') {
-      fadeAudio(ambient, scene === 'waiting' ? .24 : scene === 'minute' ? .48 : .22, 1200);
-      if (scene === 'countdown') { heartbeat.volume = .65; safePlay(heartbeat); }
-      else { heartbeat.pause(); heartbeat.currentTime = 0; }
-      celebration.pause();
-    } else {
-      ambient.pause(); heartbeat.pause(); safePlay(celebration); celebration.volume = .75;
+
+    // El video familiar no debe competir con la música ni con otros efectos.
+    familyVideo.muted = true;
+
+    if (scene === 'waiting') {
+      pause(heartbeat, true);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      fadeAudio(ambient, .22, 1600);
+      return;
+    }
+
+    if (scene === 'minute') {
+      pause(heartbeat, true);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      fadeAudio(ambient, .34, 1200);
+      return;
+    }
+
+    if (scene === 'countdown') {
+      fadeAudio(ambient, .16, 700);
+      heartbeat.volume = .72;
+      safePlay(heartbeat);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      return;
+    }
+
+    if (scene === 'newyear') {
+      pause(ambient);
+      pause(heartbeat, true);
+      pause(reveal, true);
+      celebration.volume = .72;
+      fireworks.volume = .78;
+      safePlay(celebration);
+      safePlay(fireworks);
+      return;
+    }
+
+    if (scene === 'reveal') {
+      pause(ambient);
+      pause(heartbeat, true);
+      pause(fireworks, true);
+      // La música de celebración continúa suavemente detrás de la revelación.
+      celebration.volume = .55;
+      if (celebration.paused) safePlay(celebration);
+      reveal.volume = .95;
+      reveal.currentTime = 0;
+      safePlay(reveal);
     }
   }
   function fadeAudio(audio, target, duration) {
