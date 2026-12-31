@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#11131b">
+  <meta name="description" content="Una nueva historia comienza en 2027.">
+  <title>Una nueva historia comienza en 2027 ❤️</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
+  <main id="experience" class="experience">
+    <section id="scene-waiting" class="scene scene-waiting active">
+      <div class="eyebrow"><span></span> UNA HISTORIA DE AMOR <span></span></div>
+      <p class="pretitle">Nuestra familia está a punto de crecer</p>
+      <h1>Hay momentos que cambian nuestra vida para siempre...</h1>
+      <p class="lead">Y este será uno de ellos.</p>
+      <p class="description">Una nueva historia está por comenzar. Un pequeño corazón viene a llenar nuestras vidas de amor.</p>
+      <div class="countdown" aria-label="Cuenta regresiva">
+        <div class="time-unit"><strong id="days">00</strong><span>DÍAS</span></div>
+        <i>:</i>
+        <div class="time-unit"><strong id="hours">00</strong><span>HORAS</span></div>
+        <i>:</i>
+        <div class="time-unit"><strong id="minutes">00</strong><span>MINUTOS</span></div>
+        <i>:</i>
+        <div class="time-unit"><strong id="seconds">00</strong><span>SEGUNDOS</span></div>
+      </div>
+      <p class="year-note">El comienzo de una nueva historia: <b>2027</b></p>
+      <div class="bottom-note">CON TODO NUESTRO AMOR <span>✦</span></div>
+    </section>
+
+    <section id="scene-minute" class="scene scene-minute">
+      <div class="eyebrow"><span></span> ESTÁ POR SUCEDER <span></span></div>
+      <div class="orbit"></div>
+      <p class="pretitle">Hay secretos que hacen latir más fuerte el corazón</p>
+      <h1 id="minute-phrase">Nuestro mundo está a punto de cambiar para siempre.</h1>
+      <div class="minute-timer" id="minute-timer">00:00:60</div>
+      <p class="question">¿NIÑO O NIÑA?</p>
+    </section>
+
+    <section id="scene-countdown" class="scene scene-countdown">
+      <p class="count-label">EL MOMENTO HA LLEGADO</p>
+      <div id="hero-digit" class="hero-digit">10</div>
+      <p class="digit-caption">UN NUEVO CAPÍTULO COMIENZA</p>
+    </section>
+
+    <section id="scene-newyear" class="scene scene-newyear">
+      <div id="fireworks" class="fireworks"></div>
+      <p class="pretitle">Un año nuevo. Una vida nueva. Un amor infinito.</p>
+      <h1>¡FELIZ <em>2027</em>!</h1>
+      <p class="lead">El año en que nuestra mayor aventura comienza.</p>
+      <div class="gold-line"></div>
+    </section>
+
+    <section id="scene-reveal" class="scene scene-reveal">
+      <div id="reveal-confetti" class="reveal-confetti"></div>
+      <p class="pretitle">El secreto más hermoso de nuestras vidas...</p>
+      <h1 id="reveal-title">¡ES NIÑO!</h1>
+      <p id="reveal-subtitle" class="lead">¡Bienvenido, pequeño príncipe!</p>
+      <div class="reveal-heart">♥</div>
+    </section>
+  </main>
+
+  <button id="sound-button" class="sound-button" aria-label="Activar sonido">♫ <span>Activar sonido</span></button>
+  <div id="audio-gate" class="audio-gate">
+    <div class="gate-card">
+      <div class="gate-symbol">✧</div>
+      <p class="eyebrow">UNA NUEVA HISTORIA COMIENZA</p>
+      <h2>Hay momentos que merecen escucharse.</h2>
+      <p>Activa el sonido para vivir la experiencia completa.</p>
+      <button id="start-button" class="primary-button">Comenzar experiencia <span>→</span></button>
+      <button id="silent-button" class="text-button">Continuar sin sonido</button>
+    </div>
+  </div>
+
+  <aside id="admin-panel" class="admin-panel" aria-hidden="true">
+    <div class="admin-header"><div><small>CONTROL DE EXPERIENCIA</small><h2>Modo ensayo</h2></div><button id="close-admin" class="close-button">×</button></div>
+    <div class="admin-status">
+      <div><small>HORA REAL · ECUADOR</small><b id="real-time">--</b></div>
+      <div><small>RELOJ DE ENSAYO</small><b id="test-time">--</b></div>
+      <div><small>ESCENA ACTUAL</small><b id="current-scene">Esperando</b></div>
+      <div><small>MODO</small><b id="current-mode">REAL</b></div>
+      <div><small>TIEMPO RESTANTE</small><b id="remaining-admin">--</b></div>
+      <div><small>SINCRONIZACIÓN</small><b id="sync-status">Conectando...</b></div>
+    </div>
+    <div class="admin-controls">
+      <label class="admin-label">Fecha y hora simulada (Ecuador)</label>
+      <input id="datetime-input" type="datetime-local" step="1">
+      <div class="button-grid">
+        <button data-preset="day">Faltan 24 horas</button><button data-preset="hour">Falta 1 hora</button>
+        <button data-preset="minute">Falta 1 minuto</button><button data-preset="ten">Últimos 10 segundos</button>
+        <button data-preset="midnight">Medianoche</button><button data-preset="reveal">Revelación</button>
+      </div>
+      <label class="admin-label">Velocidad del reloj</label>
+      <div class="speed-row">
+        <button data-speed="1" class="selected">x1</button><button data-speed="2">x2</button><button data-speed="5">x5</button><button data-speed="10">x10</button><button data-speed="60">x60</button><button data-speed="100">x100</button>
+      </div>
+      <div class="button-grid">
+        <button id="minus-minute">− 1 minuto</button><button id="plus-minute">+ 1 minuto</button>
+        <button id="minus-second">− 1 segundo</button><button id="plus-second">+ 1 segundo</button>
+      </div>
+      <div class="admin-actions"><button id="reset-test" class="secondary-button">Reiniciar ensayo</button><button id="return-real" class="primary-button">Volver a modo real</button></div>
+      <p class="admin-hint">Este panel solo aparece al entrar con <code>?admin=1</code>. Comparte con invitados el enlace sin ese parámetro.</p>
+    </div>
+  </aside>
+  <button id="admin-toggle" class="admin-toggle" aria-label="Abrir panel de ensayo">⚙</button>
+
+  <audio id="ambient-audio" src="audio/ambient.mp3" loop preload="none"></audio>
+  <audio id="heartbeat-audio" src="audio/heartbeat.mp3" loop preload="none"></audio>
+  <audio id="celebration-audio" src="audio/celebration.mp3" loop preload="none"></audio>
+  <script src="app.js"></script>
+</body>
+</html>
