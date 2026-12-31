@@ -92,7 +92,7 @@
       if (state.lastSecond !== totalSeconds) {
         state.lastSecond = totalSeconds;
         animateDigit(totalSeconds);
-        playTick();
+        //playTick();
       }
     }
   }
