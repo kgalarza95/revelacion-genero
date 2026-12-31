@@ -239,14 +239,15 @@
     addEventListener('pagehide', () => cancelAnimationFrame(raf), { once: true });
   }
 
+  // La experiencia visual inicia automáticamente al abrir la URL.
+  // El sonido queda como opción manual porque los navegadores suelen bloquear
+  // audio automático hasta que el visitante interactúe con la página.
   function enableSound() {
-    state.audioEnabled = true; state.started = true;
-    $('audio-gate').classList.add('hidden');
+    state.audioEnabled = true;
+    state.started = true;
     $('sound-button').innerHTML = '♫ <span>Sonido activado</span>';
     updateAudioForScene(state.scene || 'waiting');
   }
-  $('start-button').addEventListener('click', enableSound);
-  $('silent-button').addEventListener('click', () => { state.started = true; $('audio-gate').classList.add('hidden'); });
   $('sound-button').addEventListener('click', () => {
     if (!state.audioEnabled) enableSound();
     else {
