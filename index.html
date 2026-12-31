@@ -10,6 +10,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .scene-video { width: min(1100px, 92vw); margin-inline: auto; gap: 1rem; }
+    .scene-video .video-heading { width: 100%; text-align: center; }
+    .scene-video .video-heading h1 { margin: .35rem 0 .5rem; }
+    .scene-video .video-heading .lead { margin: 0 auto 1rem; }
+    .family-video {
+      display: block; width: min(100%, 960px); max-height: 62vh; margin: 0 auto;
+      object-fit: contain; background: #08090d; border: 1px solid rgba(232,201,149,.35);
+      border-radius: 14px; box-shadow: 0 22px 70px rgba(0,0,0,.42);
+    }
+    .video-caption { margin: .35rem 0 0; text-align: center; font-size: .68rem;
+      letter-spacing: .18em; opacity: .7; }
+    @media (max-width: 640px) {
+      .scene-video { width: 94vw; gap: .65rem; }
+      .family-video { max-height: 55vh; border-radius: 9px; }
+      .video-caption { font-size: .55rem; letter-spacing: .1em; }
+    }
+  </style>
+
 </head>
 <body>
   <canvas id="particles" aria-hidden="true"></canvas>
@@ -32,6 +51,20 @@
       </div>
       <p class="year-note">El comienzo de una nueva historia: <b>2027</b></p>
       <div class="bottom-note">CON TODO NUESTRO AMOR <span>✦</span></div>
+    </section>
+
+
+    <section id="scene-video" class="scene scene-video" aria-label="Video de nuestra familia">
+      <div class="video-heading">
+        <p class="eyebrow"><span></span> UN MENSAJE MUY ESPECIAL <span></span></p>
+        <h1>Antes de descubrir nuestro secreto...</h1>
+        <p class="lead">Escuchemos lo que nuestra familia tiene para decir.</p>
+      </div>
+      <video id="family-video" class="family-video" playsinline preload="auto" muted>
+        <source src="videos/historia-familiar.mp4" type="video/mp4">
+        Tu navegador no puede reproducir este video.
+      </video>
+      <p class="video-caption">UNA FAMILIA, MUCHAS ILUSIONES Y UNA NUEVA VIDA POR LLEGAR</p>
     </section>
 
     <section id="scene-minute" class="scene scene-minute">
@@ -67,16 +100,7 @@
   </main>
 
   <button id="sound-button" class="sound-button" aria-label="Activar sonido">♫ <span>Activar sonido</span></button>
-  <div id="audio-gate" class="audio-gate">
-    <div class="gate-card">
-      <div class="gate-symbol">✧</div>
-      <p class="eyebrow">UNA NUEVA HISTORIA COMIENZA</p>
-      <h2>Hay momentos que merecen escucharse.</h2>
-      <p>Activa el sonido para vivir la experiencia completa.</p>
-      <button id="start-button" class="primary-button">Comenzar experiencia <span>→</span></button>
-      <button id="silent-button" class="text-button">Continuar sin sonido</button>
-    </div>
-  </div>
+
 
   <aside id="admin-panel" class="admin-panel" aria-hidden="true">
     <div class="admin-header"><div><small>CONTROL DE EXPERIENCIA</small><h2>Modo ensayo</h2></div><button id="close-admin" class="close-button">×</button></div>
@@ -93,7 +117,7 @@
       <input id="datetime-input" type="datetime-local" step="1">
       <div class="button-grid">
         <button data-preset="day">Faltan 24 horas</button><button data-preset="hour">Falta 1 hora</button>
-        <button data-preset="minute">Falta 1 minuto</button><button data-preset="ten">Últimos 10 segundos</button>
+        <button data-preset="video">Video familiar (2:21)</button><button data-preset="minute">Falta 1 minuto</button><button data-preset="ten">Últimos 10 segundos</button>
         <button data-preset="midnight">Medianoche</button><button data-preset="reveal">Revelación</button>
       </div>
       <label class="admin-label">Velocidad del reloj</label>
@@ -113,6 +137,8 @@
   <audio id="ambient-audio" src="audio/ambient.mp3" loop preload="none"></audio>
   <audio id="heartbeat-audio" src="audio/heartbeat.mp3" loop preload="none"></audio>
   <audio id="celebration-audio" src="audio/celebration.mp3" loop preload="none"></audio>
+  <audio id="fireworks-audio" src="audio/fireworks.mp3" preload="none"></audio>
+  <audio id="reveal-audio" src="audio/reveal.mp3" preload="none"></audio>
   <script src="app.js"></script>
 </body>
 </html>

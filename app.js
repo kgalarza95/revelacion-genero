@@ -7,7 +7,7 @@
     targetUtc: Date.UTC(2027, 0, 1, 5, 0, 0), // 00:00 Ecuador continental (UTC-5)
     timeZone: 'America/Guayaquil',
     gender: 'GIRL', // Cambiar por 'GIRL' cuando corresponda.
-    revealDelayMs: 8500,
+    revealDelayMs: 25000, // 25 segundos para preparar la torta y el humo.
     syncUrl: 'https://worldtimeapi.org/api/timezone/America/Guayaquil',
     phrases: [
       'Nuestro mundo está a punto de cambiar para siempre.',
@@ -15,15 +15,23 @@
       'El secreto más bonito de nuestras vidas está a punto de revelarse.',
       '¿Niño o niña?'
     ],
-    audio: { ambient: 'ambient-audio', heartbeat: 'heartbeat-audio', celebration: 'celebration-audio' }
+    videoStartMs: 141000, // El video comienza cuando faltan 2:21 para medianoche.
+    audio: {
+      ambient: 'ambient-audio',
+      heartbeat: 'heartbeat-audio',
+      celebration: 'celebration-audio',
+      fireworks: 'fireworks-audio',
+      reveal: 'reveal-audio'
+    }
   };
 
   const $ = (id) => document.getElementById(id);
   const sceneEls = {
-    waiting: $('scene-waiting'), minute: $('scene-minute'), countdown: $('scene-countdown'),
-    newyear: $('scene-newyear'), reveal: $('scene-reveal')
+    waiting: $('scene-waiting'), video: $('scene-video'), minute: $('scene-minute'),
+    countdown: $('scene-countdown'), newyear: $('scene-newyear'), reveal: $('scene-reveal')
   };
-  const names = { waiting: 'Nuestra historia', minute: 'Último minuto', countdown: 'Últimos 10 segundos', newyear: 'Feliz 2027', reveal: 'La revelación' };
+  const names = { waiting: 'Nuestra historia', video: 'Video familiar', minute: 'Último minuto', countdown: 'Últimos 10 segundos', newyear: 'Feliz 2027', reveal: 'La revelación' };
+  const familyVideo = $('family-video');
   const state = {
     mode: 'REAL', realOffset: null, synced: false, virtualNow: EVENT_CONFIG.targetUtc - 86400000,
     virtualBase: 0, wallBase: 0, speed: 1, scene: '', lastSecond: null,
@@ -55,6 +63,7 @@
     if (ms <= 0) return 'newyear';
     if (ms <= 10000) return 'countdown';
     if (ms <= 60000) return 'minute';
+    if (ms <= EVENT_CONFIG.videoStartMs) return 'video';
     return 'waiting';
   }
   function showScene(next) {
@@ -65,6 +74,8 @@
     document.body.classList.toggle('reveal-girl', next === 'reveal' && EVENT_CONFIG.gender === 'GIRL');
     if (next === 'newyear') launchFireworks();
     if (next === 'reveal') revealGender();
+    if (next === 'video') startFamilyVideo(remaining());
+    else stopFamilyVideo();
     updateAudioForScene(next);
     if (location.search.includes('admin=1')) $('current-scene').textContent = names[next];
   }
@@ -81,7 +92,7 @@
       if (state.lastSecond !== totalSeconds) {
         state.lastSecond = totalSeconds;
         animateDigit(totalSeconds);
-        playTick();
+        //playTick();
       }
     }
   }
@@ -111,7 +122,6 @@
     $('reveal-title').textContent = girl ? '¡ES NIÑA!' : '¡ES NIÑO!';
     $('reveal-subtitle').textContent = girl ? '¡Bienvenida, pequeña princesa!' : '¡Bienvenido, pequeño príncipe!';
     createConfetti(girl ? ['#ffafd0', '#f7d8e6', '#d879a2', '#fff0f5'] : ['#8ed2ff', '#d1f0ff', '#398cc9', '#f2fbff']);
-    updateAudioForScene('reveal');
   }
 
   function tick() {
@@ -141,18 +151,108 @@
     updateAdmin(currentNow(), remaining());
   }
 
+  function startFamilyVideo(ms) {
+    if (!familyVideo) return;
+    // Alinea el punto de reproducción con el reloj oficial/virtual.
+    const expectedTime = Math.max(0, Math.min(81, (EVENT_CONFIG.videoStartMs - ms) / 1000));
+    if (Number.isFinite(familyVideo.duration) && Math.abs(familyVideo.currentTime - expectedTime) > 1.5) {
+      try { familyVideo.currentTime = expectedTime; } catch (_) {}
+    }
+    familyVideo.muted = !state.audioEnabled;
+    familyVideo.volume = 1;
+    const playAttempt = familyVideo.play();
+    if (playAttempt && typeof playAttempt.catch === 'function') {
+      playAttempt.catch(() => {
+        // Si el navegador bloquea autoplay, el botón de sonido permitirá iniciar el video.
+      });
+    }
+  }
+
+  function stopFamilyVideo() {
+    if (!familyVideo || familyVideo.paused) return;
+    familyVideo.pause();
+  }
+
   function updateAudioForScene(scene) {
     if (!state.audioEnabled) return;
+
     const ambient = $(EVENT_CONFIG.audio.ambient);
     const heartbeat = $(EVENT_CONFIG.audio.heartbeat);
     const celebration = $(EVENT_CONFIG.audio.celebration);
-    if (scene === 'waiting' || scene === 'minute' || scene === 'countdown') {
-      fadeAudio(ambient, scene === 'waiting' ? .24 : scene === 'minute' ? .48 : .22, 1200);
-      if (scene === 'countdown') { heartbeat.volume = .65; safePlay(heartbeat); }
-      else { heartbeat.pause(); heartbeat.currentTime = 0; }
-      celebration.pause();
-    } else {
-      ambient.pause(); heartbeat.pause(); safePlay(celebration); celebration.volume = .75;
+    const fireworks = $(EVENT_CONFIG.audio.fireworks);
+    const reveal = $(EVENT_CONFIG.audio.reveal);
+
+    const pause = (audio, reset = false) => {
+      audio.pause();
+      if (reset) {
+        try { audio.currentTime = 0; } catch (_) {}
+      }
+    };
+
+    if (scene === 'video') {
+      pause(ambient);
+      pause(heartbeat, true);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      familyVideo.muted = false;
+      familyVideo.volume = 1;
+      if (familyVideo.paused) startFamilyVideo(remaining());
+      return;
+    }
+
+    // El video familiar no debe competir con la música ni con otros efectos.
+    familyVideo.muted = true;
+
+    if (scene === 'waiting') {
+      pause(heartbeat, true);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      fadeAudio(ambient, .22, 1600);
+      return;
+    }
+
+    if (scene === 'minute') {
+      pause(heartbeat, true);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      fadeAudio(ambient, .34, 1200);
+      return;
+    }
+
+    if (scene === 'countdown') {
+      fadeAudio(ambient, .16, 700);
+      heartbeat.volume = .72;
+      safePlay(heartbeat);
+      pause(celebration);
+      pause(fireworks, true);
+      pause(reveal, true);
+      return;
+    }
+
+    if (scene === 'newyear') {
+      pause(ambient);
+      pause(heartbeat, true);
+      pause(reveal, true);
+      celebration.volume = .72;
+      fireworks.volume = .78;
+      safePlay(celebration);
+      safePlay(fireworks);
+      return;
+    }
+
+    if (scene === 'reveal') {
+      pause(ambient);
+      pause(heartbeat, true);
+      pause(fireworks, true);
+      // La música de celebración continúa suavemente detrás de la revelación.
+      celebration.volume = .55;
+      if (celebration.paused) safePlay(celebration);
+      reveal.volume = .95;
+      reveal.currentTime = 0;
+      safePlay(reveal);
     }
   }
   function fadeAudio(audio, target, duration) {
@@ -240,19 +340,23 @@
   }
 
   function enableSound() {
-    state.audioEnabled = true; state.started = true;
-    $('audio-gate').classList.add('hidden');
+    state.audioEnabled = true;
     $('sound-button').innerHTML = '♫ <span>Sonido activado</span>';
+    if (state.scene === 'video') {
+      familyVideo.muted = false;
+      familyVideo.volume = 1;
+      if (familyVideo.paused) startFamilyVideo(remaining());
+    }
     updateAudioForScene(state.scene || 'waiting');
   }
-  $('start-button').addEventListener('click', enableSound);
-  $('silent-button').addEventListener('click', () => { state.started = true; $('audio-gate').classList.add('hidden'); });
   $('sound-button').addEventListener('click', () => {
     if (!state.audioEnabled) enableSound();
     else {
       state.audioEnabled = false;
       Object.values(EVENT_CONFIG.audio).forEach(id => $(id).pause());
+      familyVideo.muted = true;
       $('sound-button').innerHTML = '♫ <span>Activar sonido</span>';
+      if (state.scene === 'video' && familyVideo.paused) startFamilyVideo(remaining());
     }
   });
 
@@ -294,7 +398,7 @@
     $('datetime-input').addEventListener('change', e => setVirtual(fromEcuadorInput(e.target.value)));
     document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => {
       const preset = button.dataset.preset;
-      const map = { day: 86400000, hour: 3600000, minute: 60000, ten: 10000, midnight: 0, reveal: -EVENT_CONFIG.revealDelayMs - 1 };
+      const map = { day: 86400000, hour: 3600000, video: EVENT_CONFIG.videoStartMs, minute: 60000, ten: 10000, midnight: 0, reveal: -EVENT_CONFIG.revealDelayMs - 1 };
       setVirtual(EVENT_CONFIG.targetUtc - map[preset]);
     }));
     document.querySelectorAll('[data-speed]').forEach(button => button.addEventListener('click', () => {
