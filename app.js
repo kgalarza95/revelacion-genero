@@ -6,7 +6,7 @@
   const EVENT_CONFIG = {
     targetUtc: Date.UTC(2027, 0, 1, 5, 0, 0), // 00:00 Ecuador continental (UTC-5)
     timeZone: 'America/Guayaquil',
-    gender: 'GIRL', // Cambiar por 'GIRL' cuando corresponda.
+    gender: 'BOY', // Cambiar por 'GIRL' cuando corresponda.
     revealDelayMs: 25000, // 25 segundos para preparar la torta y el humo.
     syncUrl: 'https://worldtimeapi.org/api/timezone/America/Guayaquil',
     phrases: [

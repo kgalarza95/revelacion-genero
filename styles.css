@@ -490,7 +490,7 @@ h1 {
   font-size: clamp(35px, 5vw, 60px);
   margin-top: 25px;
   animation: heart 1.4s ease-in-out infinite;
-  color: #f4c6cf;
+  color: #8ed2ff;
 }
 
 .girl .reveal-heart { color: #ffafd0; }
